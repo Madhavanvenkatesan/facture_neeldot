@@ -1,103 +1,128 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+
+interface Stats {
+  totalFactures: number;
+  totalAmount: number;
+  totalPaid: number;
+  totalDue: number;
+}
+
+export default function Dashboard() {
+  const [stats, setStats] = useState<Stats>({
+    totalFactures: 0,
+    totalAmount: 0,
+    totalPaid: 0,
+    totalDue: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await fetch('/api/factures');
+        const data = await res.json();
+        setStats(data.stats);
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="w-full min-h-screen bg-gray-100 py-8">
+      {/* Header */}
+      <div className="w-full bg-white shadow mb-8">
+        <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-4">
+            <Image src="/neeldot.png" alt="logo" width={120} height={40} className="object-contain" />
+            <h1 className="text-3xl font-bold text-gray-800">Gestionnaire de Factures</h1>
+          </div>
+          <p className="text-gray-600">Gestion locale et sécurisée de vos factures</p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-6xl mx-auto px-4">
+        {/* Quick Actions */}
+        <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Link href="/facture" className="bg-green-600 hover:bg-green-700 text-white font-bold py-6 px-8 rounded-lg shadow-lg text-center text-lg transition">
+            + Créer une nouvelle facture
+          </Link>
+          <Link href="/factures" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-6 px-8 rounded-lg shadow-lg text-center text-lg transition">
+            📋 Voir toutes les factures
+          </Link>
+        </div>
+
+        {/* Statistics */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <div className="bg-white rounded-lg shadow p-6">
+            <p className="text-gray-600 text-sm font-semibold uppercase">Total factures</p>
+            <p className="text-4xl font-bold text-gray-800 mt-2">{loading ? '-' : stats.totalFactures}</p>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <p className="text-gray-600 text-sm font-semibold uppercase">Montant total HT</p>
+            <p className="text-4xl font-bold text-gray-800 mt-2">{loading ? '-' : `€${stats.totalAmount.toFixed(2)}`}</p>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <p className="text-gray-600 text-sm font-semibold uppercase">Montant payé</p>
+            <p className="text-4xl font-bold text-green-600 mt-2">{loading ? '-' : `€${stats.totalPaid.toFixed(2)}`}</p>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <p className="text-gray-600 text-sm font-semibold uppercase">À percevoir</p>
+            <p className="text-4xl font-bold text-orange-600 mt-2">{loading ? '-' : `€${stats.totalDue.toFixed(2)}`}</p>
+          </div>
+        </div>
+
+        {/* Info Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white rounded-lg shadow p-8">
+            <h2 className="text-xl font-bold text-gray-800 mb-4">📁 Stockage local</h2>
+            <p className="text-gray-600 mb-4">
+              Toutes vos factures sont stockées localement sur votre appareil. Aucune donnée n'est envoyée à des serveurs externes.
+            </p>
+            <ul className="text-gray-600 text-sm space-y-2">
+              <li>✅ Données sauvegardées dans le dossier `/data`</li>
+              <li>✅ Totalement sécurisé et privé</li>
+              <li>✅ Fonctionnalités CRUD complètes</li>
+              <li>✅ Sauvegarde automatique</li>
+            </ul>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-8">
+            <h2 className="text-xl font-bold text-gray-800 mb-4">🚀 Fonctionnalités</h2>
+            <ul className="text-gray-600 text-sm space-y-2">
+              <li>📝 Créer de nouvelles factures</li>
+              <li>✏️ Éditer les factures existantes</li>
+              <li>📥 Télécharger les factures en PDF</li>
+              <li>📊 Statistiques et résumés globaux</li>
+              <li>🗑️ Supprimer les factures</li>
+              <li>🔍 Rechercher et filtrer les factures</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Footer Info */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg shadow p-8 mt-8">
+          <h3 className="text-lg font-bold text-blue-900 mb-3">ℹ️ Comment ça marche?</h3>
+          <p className="text-blue-800 mb-3">
+            Ce gestionnaire de factures fonctionne entièrement en local sur votre ordinateur. Voici comment utiliser l'application:
+          </p>
+          <ol className="text-blue-800 space-y-2 text-sm ml-4 list-decimal">
+            <li>Cliquez sur &quot;Créer une nouvelle facture&quot; pour commencer</li>
+            <li>Remplissez les détails du client et des services</li>
+            <li>Téléchargez le PDF si vous le souhaitez</li>
+            <li>Cliquez sur &quot;Sauvegarder la facture&quot; pour l'enregistrer localement</li>
+            <li>Consultez &quot;Mes factures&quot; pour gérer toutes vos factures</li>
+          </ol>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,26 @@
+[
+  {
+    "invoiceNumber": "1-2026",
+    "issueDate": "2026-03-01",
+    "dueDate": "2026-03-31",
+    "client": {
+      "billTo": "Eser KOCAHIDIR\nT-MIZFOOD\n221 Rue du moulin de bailly le bel\n60860 Breuil le sec\nSIRET : 81913784500015"
+    },
+    "services": [
+      {
+        "description": "Creation et amélioration des fonctionnalités de la :\nGestion des commandes\nGestion des livraisons et tournées\nBack Office & site web",
+        "quantity": 134,
+        "rate": 20
+      }
+    ],
+    "notes": "",
+    "terms": "",
+    "amountPaid": 0,
+    "subtotal": 2680,
+    "tax": 0,
+    "balanceDue": 2680,
+    "id": "1772365460105",
+    "createdAt": "2026-03-01T11:44:20.105Z",
+    "updatedAt": "2026-03-01T12:03:58.424Z"
+  }
+]

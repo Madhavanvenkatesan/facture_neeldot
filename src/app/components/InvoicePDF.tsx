@@ -5,7 +5,8 @@ import { Document, Page, Text, View, Image as PDFImage, StyleSheet } from '@reac
 
 const styles = StyleSheet.create({
     page: {
-        padding: 20,
+        padding: 25,
+        paddingBottom: 40,
         fontFamily: 'Helvetica',
         fontSize: 10,
     },
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
     },
     tableCell: {
         paddingHorizontal: 4,
-        flex: 2,
+        flex: 4,
     },
     tableCellRight: {
         paddingHorizontal: 4,
@@ -177,9 +178,9 @@ const InvoicePDF = ({
             {/* Services Table */}
             <View style={styles.table}>
                 <View style={styles.tableHeader}>
-                    <Text style={styles.tableCell}>Prestation</Text>
-                    <Text style={styles.tableCellRight}>Quantité [Heures]</Text>
-                    <Text style={styles.tableCellRight}>Tarif [HT]</Text>
+                    <Text style={styles.tableCell}>Prestations</Text>
+                    {/* <Text style={styles.tableCellRight}>Quantité [Heures]</Text>
+                    <Text style={styles.tableCellRight}>Tarif [HT]</Text> */}
                     <Text style={styles.tableCellRight}>TVA</Text>
                     <Text style={styles.tableCellRight}>Montant [HT]</Text>
                 </View>
@@ -193,8 +194,8 @@ const InvoicePDF = ({
                         return (
                             <View key={index} style={styles.tableRow}>
                                 <Text style={styles.tableCell}>{service.description || 'Description...'}</Text>
-                                <Text style={styles.tableCellRight}>{quantity.toFixed(0)}</Text>
-                                <Text style={styles.tableCellRight}>{rate.toFixed(2)} €</Text>
+                                {/* <Text style={styles.tableCellRight}>{quantity.toFixed(0)}</Text>
+                                <Text style={styles.tableCellRight}>{rate.toFixed(2)} €</Text> */}
                                 <Text style={styles.tableCellRight}>0 %</Text>
                                 <Text style={styles.tableCellRight}>{amount.toFixed(2)} €</Text>
                             </View>
@@ -225,14 +226,14 @@ const InvoicePDF = ({
                         <Text style={styles.bold}>Sous-total HT: </Text>{subtotal.toFixed(2)} €
                     </Text>
                     <Text style={[styles.textSm, styles.gap4]}>
-                        <Text style={styles.bold}>TVA (0%): </Text>{tax.toFixed(2)} € 
+                        <Text style={styles.bold}>TVA (0%): </Text>{tax.toFixed(2)} €
                     </Text>
                     <Text style={[styles.textSm, styles.gap4]}>
-                        <Text style={styles.bold}>Montant payé: </Text>{amountPaid.toFixed(2)} € 
+                        <Text style={styles.bold}>Montant payé: </Text>{amountPaid.toFixed(2)} €
                     </Text>
                     <View style={styles.hr} />
                     <Text style={styles.textLg}>
-                        <Text style={styles.bold}>Total TTC: </Text>{balanceDue.toFixed(2)} € 
+                        <Text style={styles.bold}>Total TTC: </Text>{balanceDue.toFixed(2)} €
                     </Text>
                 </View>
             </View>
