@@ -142,7 +142,6 @@ const InvoicePDF = ({
         <Page size="A4" style={styles.page}>
             {/* Header */}
             <View style={styles.header}>
-                <PDFImage src="/neeldot.png" style={styles.logo} />
                 <View style={styles.headerText}>
                     <Text style={styles.title}>FACTURE</Text>
                     <Text style={styles.invoiceNumber}>N° {invoiceNumber}</Text>
