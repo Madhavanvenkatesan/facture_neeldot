@@ -70,5 +70,29 @@
     "id": "1780765528944",
     "createdAt": "2026-06-06T17:05:28.944Z",
     "updatedAt": "2026-06-06T17:05:28.944Z"
+  },
+  {
+    "invoiceNumber": "4-2026",
+    "issueDate": "2026-07-04",
+    "dueDate": "2026-08-03",
+    "client": {
+      "billTo": "Eser KOCAHIDIR\nT-MIZFOOD\n221 Rue du moulin de bailly le bel\n60860 Breuil le sec\nSIRET : 81913784500015"
+    },
+    "services": [
+      {
+        "description": "Maintenance mensuelle du site tmizfood.fr et du back-office : les modifications réalisées en juin sont comprises dans le forfait de maintenance.",
+        "quantity": 1,
+        "rate": 300
+      }
+    ],
+    "notes": "",
+    "terms": "",
+    "amountPaid": 0,
+    "subtotal": 300,
+    "tax": 0,
+    "balanceDue": 300,
+    "id": "1783143174163",
+    "createdAt": "2026-07-04T05:32:54.163Z",
+    "updatedAt": "2026-07-04T05:46:30.936Z"
   }
 ]
