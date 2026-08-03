@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm neutral paper palette */
+  --canvas: #faf9f7;
+  --surface: #ffffff;
+  --line: #eae7e1;
+  --line-strong: #dcd8d0;
+  --ink: #1b1a18;
+  --muted: #6b6860;
+  --faint: #9c988f;
+
+  /* Semantics */
+  --paid: #2f6a4f;
+  --due: #96591c;
+  --danger: #a33a34;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-paid: var(--paid);
+  --color-due: var(--due);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--canvas);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Surfaces */
+  .card {
+    @apply rounded-xl border border-line bg-surface;
+  }
+
+  .card-title {
+    @apply border-b border-line px-5 py-3.5 text-sm font-semibold tracking-tight;
+  }
+
+  /* Form controls */
+  .label {
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink
+           placeholder:text-faint transition-colors
+           focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10;
+  }
+
+  .input-flat {
+    @apply w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-ink
+           placeholder:text-faint transition-colors
+           hover:border-line-strong
+           focus:border-ink focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ink/10;
+  }
+
+  /* Grows with its content where supported, scrolls past 14rem */
+  textarea.input-flat {
+    field-sizing: content;
+    min-height: 3.25rem;
+    max-height: 14rem;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium
+           transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-[13px];
+  }
+
+  .btn-primary {
+    @apply bg-ink text-canvas hover:bg-ink/85;
+  }
+
+  .btn-secondary {
+    @apply border border-line-strong bg-surface text-ink hover:bg-canvas;
+  }
+
+  .btn-ghost {
+    @apply text-muted hover:bg-canvas hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply text-danger hover:bg-danger/10;
+  }
+
+  /* Numbers */
+  .num {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .card {
+    border-color: #ddd;
+    break-inside: avoid;
+  }
 }

@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import StatusBadge from './components/StatusBadge';
+import { clientName, factureStatus, formatDate, formatEuro } from '@/lib/format';
+import type { Facture } from '@/lib/db';
 
 interface Stats {
   totalFactures: number;
@@ -18,6 +20,7 @@ export default function Dashboard() {
     totalPaid: 0,
     totalDue: 0,
   });
+  const [factures, setFactures] = useState<Facture[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,6 +29,7 @@ export default function Dashboard() {
         const res = await fetch('/api/factures');
         const data = await res.json();
         setStats(data.stats);
+        setFactures(data.factures);
       } catch (error) {
         console.error('Error fetching stats:', error);
       } finally {
@@ -35,94 +39,73 @@ export default function Dashboard() {
     fetchStats();
   }, []);
 
+  const recent = [...factures].reverse().slice(0, 5);
+
+  const cards = [
+    { label: 'Factures', value: loading ? '—' : String(stats.totalFactures), tone: 'text-ink' },
+    { label: 'Montant total HT', value: loading ? '—' : formatEuro(stats.totalAmount), tone: 'text-ink' },
+    { label: 'Encaissé', value: loading ? '—' : formatEuro(stats.totalPaid), tone: 'text-paid' },
+    { label: 'À percevoir', value: loading ? '—' : formatEuro(stats.totalDue), tone: 'text-due' },
+  ];
+
   return (
-    <div className="w-full min-h-screen bg-gray-100 py-8">
-      {/* Header */}
-      <div className="w-full bg-white shadow mb-8">
-        <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-4">
-            <Image src="/neeldot.png" alt="logo" width={120} height={40} className="object-contain" />
-            <h1 className="text-3xl font-bold text-gray-800">Gestionnaire de Factures</h1>
-          </div>
-          <p className="text-gray-600">Gestion locale et sécurisée de vos factures</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-6xl px-5 py-10">
+      <header className="mb-8">
+        <h1 className="text-2xl font-semibold tracking-tight">Tableau de bord</h1>
+        <p className="mt-1 text-sm text-muted">Gestion locale et sécurisée de vos factures.</p>
+      </header>
 
-      {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4">
-        {/* Quick Actions */}
-        <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Link href="/facture" className="bg-green-600 hover:bg-green-700 text-white font-bold py-6 px-8 rounded-lg shadow-lg text-center text-lg transition">
-            + Créer une nouvelle facture
+      {/* Statistics */}
+      <section className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => (
+          <div key={card.label} className="bg-surface p-5">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{card.label}</p>
+            <p className={`num mt-2 text-2xl font-semibold ${card.tone}`}>{card.value}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* Recent invoices */}
+      <section className="card mt-8 overflow-hidden">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+          <h2 className="text-sm font-semibold tracking-tight">Dernières factures</h2>
+          <Link href="/factures" className="text-[13px] text-muted transition-colors hover:text-ink">
+            Tout voir →
           </Link>
-          <Link href="/factures" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-6 px-8 rounded-lg shadow-lg text-center text-lg transition">
-            📋 Voir toutes les factures
-          </Link>
         </div>
 
-        {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-gray-600 text-sm font-semibold uppercase">Total factures</p>
-            <p className="text-4xl font-bold text-gray-800 mt-2">{loading ? '-' : stats.totalFactures}</p>
+        {loading ? (
+          <p className="px-5 py-10 text-center text-sm text-muted">Chargement…</p>
+        ) : recent.length === 0 ? (
+          <div className="px-5 py-12 text-center">
+            <p className="text-sm text-muted">Aucune facture pour le moment.</p>
+            <Link href="/factures/facture" className="btn btn-secondary btn-sm mt-4">
+              Créer la première facture
+            </Link>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-gray-600 text-sm font-semibold uppercase">Montant total HT</p>
-            <p className="text-4xl font-bold text-gray-800 mt-2">{loading ? '-' : `€${stats.totalAmount.toFixed(2)}`}</p>
-          </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-gray-600 text-sm font-semibold uppercase">Montant payé</p>
-            <p className="text-4xl font-bold text-green-600 mt-2">{loading ? '-' : `€${stats.totalPaid.toFixed(2)}`}</p>
-          </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-gray-600 text-sm font-semibold uppercase">À percevoir</p>
-            <p className="text-4xl font-bold text-orange-600 mt-2">{loading ? '-' : `€${stats.totalDue.toFixed(2)}`}</p>
-          </div>
-        </div>
-
-        {/* Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-lg shadow p-8">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">📁 Stockage local</h2>
-            <p className="text-gray-600 mb-4">
-              Toutes vos factures sont stockées localement sur votre appareil. Aucune donnée n'est envoyée à des serveurs externes.
-            </p>
-            <ul className="text-gray-600 text-sm space-y-2">
-              <li>✅ Données sauvegardées dans le dossier `/data`</li>
-              <li>✅ Totalement sécurisé et privé</li>
-              <li>✅ Fonctionnalités CRUD complètes</li>
-              <li>✅ Sauvegarde automatique</li>
-            </ul>
-          </div>
-
-          <div className="bg-white rounded-lg shadow p-8">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">🚀 Fonctionnalités</h2>
-            <ul className="text-gray-600 text-sm space-y-2">
-              <li>📝 Créer de nouvelles factures</li>
-              <li>✏️ Éditer les factures existantes</li>
-              <li>📥 Télécharger les factures en PDF</li>
-              <li>📊 Statistiques et résumés globaux</li>
-              <li>🗑️ Supprimer les factures</li>
-              <li>🔍 Rechercher et filtrer les factures</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Footer Info */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg shadow p-8 mt-8">
-          <h3 className="text-lg font-bold text-blue-900 mb-3">ℹ️ Comment ça marche?</h3>
-          <p className="text-blue-800 mb-3">
-            Ce gestionnaire de factures fonctionne entièrement en local sur votre ordinateur. Voici comment utiliser l'application:
-          </p>
-          <ol className="text-blue-800 space-y-2 text-sm ml-4 list-decimal">
-            <li>Cliquez sur &quot;Créer une nouvelle facture&quot; pour commencer</li>
-            <li>Remplissez les détails du client et des services</li>
-            <li>Téléchargez le PDF si vous le souhaitez</li>
-            <li>Cliquez sur &quot;Sauvegarder la facture&quot; pour l'enregistrer localement</li>
-            <li>Consultez &quot;Mes factures&quot; pour gérer toutes vos factures</li>
-          </ol>
-        </div>
-      </div>
+        ) : (
+          <ul className="divide-y divide-line">
+            {recent.map((facture) => (
+              <li key={facture.id}>
+                <Link
+                  href={`/factures/facture?id=${facture.id}`}
+                  className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-canvas"
+                >
+                  <span className="num w-20 shrink-0 text-sm font-medium">{facture.invoiceNumber}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-muted">
+                    {clientName(facture.client.billTo) || 'Sans client'}
+                  </span>
+                  <span className="hidden text-[13px] text-faint sm:block">{formatDate(facture.createdAt)}</span>
+                  <StatusBadge status={factureStatus(facture)} />
+                  <span className="num w-28 shrink-0 text-right text-sm font-medium">
+                    {formatEuro(facture.subtotal)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // src/components/InvoicePDF.tsx
 'use client';
 
-import { Document, Page, Text, View, Image as PDFImage, StyleSheet } from '@react-pdf/renderer';
+import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 
 const styles = StyleSheet.create({
     page: {
