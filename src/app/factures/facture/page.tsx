@@ -6,25 +6,14 @@ import Link from 'next/link';
 import { DateTime } from 'luxon';
 import dynamic from 'next/dynamic';
 import InvoicePDF from '../../components/InvoicePDF';
+import PaymentControl from '../../components/PaymentControl';
 import { formatEuro } from '@/lib/format';
 import type { Facture } from '@/lib/db';
+import { bank, freelancer } from '@/lib/issuer';
 
 const PDFDownloadLink = dynamic(() => import('@react-pdf/renderer').then((mod) => mod.PDFDownloadLink), {
     ssr: false,
 });
-
-const freelancer = {
-    name: 'Madhavan VENKATESAN',
-    address: '662 Route de vaux, 60100 Creil',
-    siret: '90408466200017',
-    email: 'Madhulivezz@gmail.com',
-};
-
-const bank = {
-    iban: 'FR68 2004 1010 0526 9833 5T02 690',
-    bic: 'PSSTFRPPLIL',
-    name: 'La Poste',
-};
 
 const FactureForm: React.FC = () => {
     const router = useRouter();
@@ -45,13 +34,14 @@ const FactureForm: React.FC = () => {
     ]);
     const [notes, setNotes] = useState<string>('');
     const [terms, setTerms] = useState<string>('');
-    const [amountPaid, setAmountPaid] = useState<number>(0);
+    const [paidAt, setPaidAt] = useState<string | undefined>(undefined);
     const [pdfKey, setPdfKey] = useState(0);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
     const subtotal = services.reduce((sum, s) => sum + s.quantity * s.rate, 0);
     const tax = 0;
+    const amountPaid = paidAt ? subtotal : 0;
     const balanceDue = subtotal - amountPaid;
 
     // Load an existing facture, copy one, or generate the next invoice number
@@ -69,7 +59,7 @@ const FactureForm: React.FC = () => {
                         setServices(facture.services);
                         setNotes(facture.notes);
                         setTerms(facture.terms);
-                        setAmountPaid(facture.amountPaid);
+                        setPaidAt(facture.paidAt);
                         setDuplicatedFrom(null);
                     }
                 } else {
@@ -89,7 +79,7 @@ const FactureForm: React.FC = () => {
                         setTerms(source.terms);
                         setIssueDate(DateTime.now().toISODate() ?? '');
                         setDueDate(DateTime.now().plus({ days: 30 }).toISODate() ?? '');
-                        setAmountPaid(0);
+                        setPaidAt(undefined);
                         setDuplicatedFrom(source.invoiceNumber);
                         setPdfKey((key) => key + 1);
                     } else {
@@ -135,7 +125,6 @@ const FactureForm: React.FC = () => {
                 services,
                 notes,
                 terms,
-                amountPaid,
                 subtotal,
                 tax,
                 balanceDue,
@@ -179,7 +168,7 @@ const FactureForm: React.FC = () => {
         setServices([{ description: '', quantity: 1, rate: 0 }]);
         setNotes('');
         setTerms('');
-        setAmountPaid(0);
+        setPaidAt(undefined);
         setMessage(null);
         setDuplicatedFrom(null);
         setPdfKey((key) => key + 1);
@@ -419,15 +408,21 @@ const FactureForm: React.FC = () => {
                             </div>
 
                             <div className="border-t border-line pt-4">
-                                <label className="label" htmlFor="amountPaid">Montant payé</label>
-                                <input
-                                    id="amountPaid"
-                                    type="number"
-                                    value={amountPaid}
-                                    onChange={(e) => setAmountPaid(Number(e.target.value))}
-                                    step="0.01"
-                                    className="input num text-right"
-                                />
+                                <p className="label">Paiement</p>
+                                {mode === 'edit' && factureId ? (
+                                    <PaymentControl
+                                        block
+                                        factureId={factureId}
+                                        paidAt={paidAt}
+                                        onChange={(updated) => {
+                                            setPaidAt(updated.paidAt);
+                                            setPdfKey((key) => key + 1);
+                                        }}
+                                        onError={(text) => setMessage({ type: 'error', text })}
+                                    />
+                                ) : (
+                                    <p className="text-[13px] text-faint">Enregistrez la facture pour la marquer payée.</p>
+                                )}
                             </div>
 
                             <div className="border-t border-line pt-4">
