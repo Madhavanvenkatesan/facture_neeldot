@@ -25,6 +25,18 @@ export interface Facture {
     createdAt: string;
     updatedAt: string;
     pdfFileName?: string;
+    /** Date (YYYY-MM-DD) the full amount was received. Set ⇒ facture is paid. */
+    paidAt?: string;
+}
+
+/** Payment is always the full amount, so amountPaid/balanceDue derive from paidAt. */
+function recompute(f: Facture): Facture {
+    const paid = Boolean(f.paidAt);
+    return { ...f, amountPaid: paid ? f.subtotal : 0, balanceDue: paid ? 0 : f.subtotal };
+}
+
+export function isValidDate(value: unknown): value is string {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(value).getTime());
 }
 
 // Ensure data directory exists
@@ -64,12 +76,12 @@ export function getFacture(id: string): Facture | null {
 // Create a new facture
 export function createFacture(data: Omit<Facture, 'id' | 'createdAt' | 'updatedAt'>): Facture {
     const factures = loadFactures();
-    const newFacture: Facture = {
+    const newFacture: Facture = recompute({
         ...data,
         id: Date.now().toString(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-    };
+    });
     factures.push(newFacture);
     saveFactures(factures);
     return newFacture;
@@ -81,13 +93,24 @@ export function updateFacture(id: string, data: Partial<Omit<Facture, 'id' | 'cr
     const index = factures.findIndex((f) => f.id === id);
     if (index === -1) return null;
 
-    factures[index] = {
+    factures[index] = recompute({
         ...factures[index],
         ...data,
+        id,
         updatedAt: new Date().toISOString(),
-    };
+    });
     saveFactures(factures);
     return factures[index];
+}
+
+// Mark a facture as fully paid on the given date
+export function markPaid(id: string, date: string): Facture | null {
+    return updateFacture(id, { paidAt: date });
+}
+
+// Cancel a recorded payment
+export function markUnpaid(id: string): Facture | null {
+    return updateFacture(id, { paidAt: undefined });
 }
 
 // Delete a facture

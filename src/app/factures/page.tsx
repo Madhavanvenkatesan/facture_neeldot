@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import StatusBadge from '../components/StatusBadge';
+import PaymentControl from '../components/PaymentControl';
+import DownloadPdfButton from '../components/DownloadPdfButton';
 import { clientName, factureStatus, formatDate, formatEuro } from '@/lib/format';
 import type { Facture } from '@/lib/db';
 
@@ -108,8 +110,7 @@ export default function FacturesList() {
                                     <th className="px-5 py-3 font-medium">Date</th>
                                     <th className="px-5 py-3 font-medium">Statut</th>
                                     <th className="px-5 py-3 text-right font-medium">Montant</th>
-                                    <th className="px-5 py-3 text-right font-medium">Payé</th>
-                                    <th className="px-5 py-3 text-right font-medium">Reste</th>
+                                    <th className="px-5 py-3 text-right font-medium">Paiement</th>
                                     <th className="px-5 py-3" />
                                 </tr>
                             </thead>
@@ -125,14 +126,20 @@ export default function FacturesList() {
                                             <StatusBadge status={factureStatus(facture)} />
                                         </td>
                                         <td className="num px-5 py-3.5 text-right font-medium">{formatEuro(facture.subtotal)}</td>
-                                        <td className={`num px-5 py-3.5 text-right ${facture.amountPaid > 0 ? 'text-paid' : 'text-faint'}`}>
-                                            {formatEuro(facture.amountPaid)}
-                                        </td>
-                                        <td className={`num px-5 py-3.5 text-right ${facture.balanceDue > 0 ? 'text-due' : 'text-faint'}`}>
-                                            {formatEuro(facture.balanceDue)}
+                                        <td className="px-5 py-3.5 text-right">
+                                            <PaymentControl
+                                                factureId={facture.id}
+                                                paidAt={facture.paidAt}
+                                                onChange={() => {
+                                                    setMessage(null);
+                                                    fetchFactures();
+                                                }}
+                                                onError={(text) => setMessage({ type: 'error', text })}
+                                            />
                                         </td>
                                         <td className="px-5 py-3.5">
                                             <div className="flex justify-end gap-1">
+                                                <DownloadPdfButton facture={facture} />
                                                 <Link
                                                     href={`/factures/facture?id=${facture.id}`}
                                                     className="btn btn-ghost btn-sm"
